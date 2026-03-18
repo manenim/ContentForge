@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { draftMode } from "next/headers";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { PreviewBar } from "@/components/preview/PreviewBar";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -14,11 +16,13 @@ export const metadata: Metadata = {
   description: "A production-ready Sanity CMS-powered marketing website.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const { isEnabled } = await draftMode();
+
   return (
     <html lang="en" className="dark">
       <body className={`${inter.variable} font-sans`}>
@@ -27,6 +31,7 @@ export default function RootLayout({
           <main className="flex-grow">{children}</main>
           <Footer />
         </div>
+        {isEnabled && <PreviewBar />}
       </body>
     </html>
   );
