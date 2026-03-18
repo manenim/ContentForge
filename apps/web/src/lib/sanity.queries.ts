@@ -1,8 +1,4 @@
-import {groq} from 'next-sanity'
-
-// ========================
-// FRAGMENTS
-// ========================
+import { groq } from "next-sanity";
 
 export const seoFragment = groq`
   seo {
@@ -10,7 +6,7 @@ export const seoFragment = groq`
     metaDescription,
     "ogImage": ogImage.asset->url
   }
-`
+`;
 
 export const authorFragment = groq`
   author-> {
@@ -19,7 +15,26 @@ export const authorFragment = groq`
     "image": image.asset->url,
     bio
   }
-`
+`;
+
+export const portableTextFragment = groq`
+  body[]{
+    ...,
+    _type == "image" => {
+      ...,
+      asset->{
+        url,
+        metadata {
+          dimensions {
+            width,
+            height,
+            aspectRatio
+          }
+        }
+      }
+    }
+  }
+`;
 
 export const sectionFragments = groq`
   _type == 'hero' => {
@@ -35,6 +50,7 @@ export const sectionFragments = groq`
     heading,
     subtitle,
     featureList[] {
+      _key,
       title,
       description,
       icon
@@ -45,6 +61,7 @@ export const sectionFragments = groq`
     heading,
     subtitle,
     plans[] {
+      _key,
       name,
       price,
       interval,
@@ -58,6 +75,7 @@ export const sectionFragments = groq`
     _type,
     heading,
     testimonials[] {
+      _key,
       quote,
       name,
       role,
@@ -76,6 +94,7 @@ export const sectionFragments = groq`
     _type,
     heading,
     logos[] {
+      _key,
       name,
       "image": image.asset->url,
       url
@@ -86,15 +105,12 @@ export const sectionFragments = groq`
     heading,
     subtitle,
     items[] {
+      _key,
       question,
       answer
     }
   }
-`
-
-// ========================
-// QUERIES
-// ========================
+`;
 
 export const pageBySlugQuery = groq`
   *[_type == "page" && slug.current == $slug][0] {
@@ -102,14 +118,15 @@ export const pageBySlugQuery = groq`
     "slug": slug.current,
     ${seoFragment},
     sections[] {
+      _key,
       ${sectionFragments}
     }
   }
-`
+`;
 
 export const allPagesQuery = groq`
   *[_type == "page" && defined(slug.current)][].slug.current
-`
+`;
 
 export const allPostsQuery = groq`
   *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
@@ -121,7 +138,7 @@ export const allPostsQuery = groq`
     ${authorFragment},
     categories[]->{title, "slug": slug.current}
   }
-`
+`;
 
 export const postBySlugQuery = groq`
   *[_type == "post" && slug.current == $slug][0] {
@@ -129,14 +146,14 @@ export const postBySlugQuery = groq`
     "slug": slug.current,
     excerpt,
     "mainImage": mainImage.asset->url,
-    body,
+    ${portableTextFragment},
     publishedAt,
     ${authorFragment},
     categories[]->{title, "slug": slug.current},
     ${seoFragment}
   }
-`
+`;
 
 export const allPostSlugsQuery = groq`
   *[_type == "post" && defined(slug.current)][].slug.current
-`
+`;

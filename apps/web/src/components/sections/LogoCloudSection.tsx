@@ -1,38 +1,51 @@
-import Image from "next/image"
-import Link from "next/link"
-import { Container } from "@/components/ui/Container"
-import type { LogoCloudSection as LogoCloudSectionType } from "@/types"
+import Image from "next/image";
+import { Container } from "@/components/ui/Container";
+import { ResolvedLink } from "@/components/ui/ResolvedLink";
+import type { LogoCloudSection as LogoCloudSectionType } from "@/types";
 
 export function LogoCloudSection({ heading, logos }: LogoCloudSectionType) {
+  if (!logos.length) {
+    return null;
+  }
+
   return (
-    <section className="py-16 border-y border-white/5">
+    <section className="border-y border-border/70 py-14">
       <Container>
         {heading && (
-          <p className="text-center text-sm font-medium text-muted-foreground uppercase tracking-wider mb-8">
+          <p className="mb-8 text-center text-sm font-semibold uppercase tracking-[0.24em] text-muted-foreground">
             {heading}
           </p>
         )}
-        <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-8 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
           {logos.map((logo, idx) => {
+            if (!logo.image) {
+              return null;
+            }
+
             const content = (
-              <div className="relative h-10 w-32 filter transition-all hover:opacity-100 flex items-center justify-center">
-                <Image 
-                  src={logo.image} 
-                  alt={logo.name} 
+              <div className="relative flex h-24 items-center justify-center rounded-[1.35rem] border border-border/70 bg-white/65 p-6 shadow-[0_18px_45px_-38px_rgba(19,34,56,0.22)] transition-transform duration-300 hover:-translate-y-1">
+                <Image
+                  src={logo.image}
+                  alt={logo.name}
                   fill
-                  className="object-contain"
+                  className="object-contain p-6"
                 />
               </div>
-            )
+            );
 
             if (logo.url) {
-              return <Link key={idx} href={logo.url} target="_blank" rel="noopener noreferrer">{content}</Link>
+              return (
+                <ResolvedLink key={logo._key ?? `${logo.name}-${idx}`} href={logo.url}>
+                  {content}
+                </ResolvedLink>
+              );
             }
-            
-            return <div key={idx}>{content}</div>
+
+            return <div key={logo._key ?? `${logo.name}-${idx}`}>{content}</div>;
           })}
         </div>
       </Container>
     </section>
-  )
+  );
 }

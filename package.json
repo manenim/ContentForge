@@ -5,10 +5,14 @@
     "apps/*"
   ],
   "scripts": {
+    "dev": "npm run dev:web",
+    "build": "npm run build:web",
+    "lint": "npm run lint:web",
     "dev:web": "npm run dev --workspace=apps/web",
     "dev:studio": "npm run dev --workspace=apps/studio",
     "build:web": "npm run build --workspace=apps/web",
     "build:studio": "npm run build --workspace=apps/studio",
-    "lint": "npm run lint --workspace=apps/web"
+    "build:all": "npm run build:web && npm run build:studio",
+    "lint:web": "npm run lint --workspace=apps/web"
   }
 }

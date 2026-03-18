@@ -1,37 +1,42 @@
 "use client"
 
-import { useEffect } from "react"
-import { Container } from "@/components/ui/Container"
-import { Button } from "@/components/ui/Button"
+import Link from "next/link";
+import { useEffect } from "react";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
 
 export default function ErrorBoundary({
   error,
   reset,
 }: {
-  error: Error & { digest?: string }
-  reset: () => void
+  error: Error & { digest?: string };
+  reset: () => void;
 }) {
   useEffect(() => {
-    // Log the error to an error reporting service in production
-    console.error(error)
-  }, [error])
+    console.error(error);
+  }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[50vh] py-24">
+    <div className="flex min-h-[55vh] flex-col items-center justify-center py-24">
       <Container className="text-center">
-        <h2 className="text-3xl font-bold mb-4">Something went wrong!</h2>
-        <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-          An unexpected error occurred while loading this page. Our team has been notified.
-        </p>
-        <div className="flex gap-4 justify-center">
-          <Button variant="outline" onClick={() => window.location.href = '/'}>
-            Go Home
-          </Button>
-          <Button variant="accent" onClick={() => reset()}>
-            Try again
-          </Button>
+        <div className="mx-auto max-w-2xl rounded-[2rem] border border-border/70 bg-card/85 px-8 py-14 shadow-[0_30px_90px_-60px_rgba(19,34,56,0.35)] backdrop-blur">
+          <p className="text-sm font-semibold uppercase tracking-[0.3em] text-accent">Error</p>
+          <h2 className="mt-4 font-display text-4xl font-semibold tracking-tight text-foreground">
+            Something interrupted the render.
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted-foreground md:text-lg">
+            The page hit an unexpected issue while loading. You can retry the request or head back to the homepage.
+          </p>
+          <div className="mt-10 flex flex-wrap justify-center gap-4">
+            <Button variant="outline" asChild>
+              <Link href="/">Go home</Link>
+            </Button>
+            <Button variant="accent" onClick={() => reset()}>
+              Try again
+            </Button>
+          </div>
         </div>
       </Container>
     </div>
-  )
+  );
 }

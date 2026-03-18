@@ -1,8 +1,9 @@
-import {defineCliConfig} from 'sanity/cli'
+import { defineCliConfig } from "sanity/cli";
+import { studioEnv } from "./env";
 
 export default defineCliConfig({
   api: {
-    projectId: '79wmi0ap',
-    dataset: 'development'
-  }
-})
+    projectId: studioEnv.projectId,
+    dataset: studioEnv.dataset,
+  },
+});

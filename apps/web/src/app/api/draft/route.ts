@@ -1,33 +1,46 @@
-import { draftMode } from "next/headers"
-import { redirect } from "next/navigation"
+import { draftMode } from "next/headers";
+import { redirect } from "next/navigation";
+import { serverEnv } from "@/lib/env.server";
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url)
-  const secret = searchParams.get("secret")
-  const slug = searchParams.get("slug")
+  const { searchParams } = new URL(request.url);
+  const secret = searchParams.get("secret");
+  const slug = searchParams.get("slug");
+  const path = searchParams.get("path");
+  const documentType = searchParams.get("type");
 
-  // Check the secret and next parameters
-  // This secret should only be known to this Next.js app and the Sanity Studio
-  if (secret !== process.env.SANITY_PREVIEW_SECRET) {
-    return new Response("Invalid token", { status: 401 })
+  if (!serverEnv.sanityPreviewSecret) {
+    return new Response("Missing SANITY_PREVIEW_SECRET configuration", {
+      status: 500,
+    });
   }
 
-  if (!slug) {
-    return new Response("Missing slug", { status: 400 })
+  if (secret !== serverEnv.sanityPreviewSecret) {
+    return new Response("Invalid preview secret", { status: 401 });
   }
 
-  // Enable Draft Mode by setting the cookie
-  const draft = await draftMode()
-  draft.enable()
+  const rawDestination = (path ?? slug ?? "").trim();
 
-  // Redirect to the path from the fetched post
-  // We don't redirect to searchParams.slug as that might lead to open redirect vulnerabilities
-  let redirectUrl = slug === "home" ? "/" : `/${slug}`
-  
-  // Basic redirect rule for posts
-  if (slug.startsWith('post-')) {
-    redirectUrl = `/blog/${slug.replace('post-', '')}`
+  if (!rawDestination) {
+    return new Response("Missing preview path", { status: 400 });
   }
 
-  redirect(redirectUrl)
+  if (rawDestination.startsWith("http://") || rawDestination.startsWith("https://")) {
+    return new Response("Preview path must be relative", { status: 400 });
+  }
+
+  const draft = await draftMode();
+  draft.enable();
+
+  const normalizedPath = rawDestination.replace(/^\/+/, "");
+
+  if (normalizedPath === "home") {
+    redirect("/");
+  }
+
+  if (documentType === "post" && !normalizedPath.startsWith("blog/")) {
+    redirect(`/blog/${normalizedPath.replace(/^post-/, "")}`);
+  }
+
+  redirect(`/${normalizedPath}`);
 }

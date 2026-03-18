@@ -1,68 +1,82 @@
-import Image from "next/image"
-import type { PortableTextComponents } from '@portabletext/react'
-import { CheckCircle2 } from "lucide-react"
+import type { PortableTextComponents } from "@portabletext/react";
+import Image from "next/image";
+import { CheckCircle2 } from "lucide-react";
+
+interface PortableImageValue {
+  alt?: string;
+  asset?: {
+    url?: string;
+    metadata?: {
+      dimensions?: {
+        width?: number;
+        height?: number;
+        aspectRatio?: number;
+      };
+    };
+  };
+}
 
 export const portableTextComponents: PortableTextComponents = {
   types: {
-    image: ({ value }) => {
-      // In a real app we'd use Sanity's image builder, but here we assume the URL is already resolved
+    image: ({ value }: { value: PortableImageValue }) => {
       if (!value?.asset?.url) {
-        return null
+        return null;
       }
+
+      const aspectRatio = value.asset.metadata?.dimensions?.aspectRatio ?? 16 / 9;
+
       return (
-        <div className="relative w-full h-96 my-8 rounded-2xl overflow-hidden border border-border">
+        <div className="relative my-10 overflow-hidden rounded-[1.75rem] border border-border/70 shadow-[0_25px_70px_-50px_rgba(19,34,56,0.35)]">
+          <div style={{ paddingBottom: `${100 / aspectRatio}%` }} />
           <Image
             src={value.asset.url}
-            alt={value.alt || 'Blog post image'}
+            alt={value.alt || "Blog post image"}
             fill
             className="object-cover"
           />
         </div>
-      )
+      );
     },
   },
   block: {
-    h1: ({ children }) => <h1 className="text-4xl font-bold mt-12 mb-6">{children}</h1>,
-    h2: ({ children }) => <h2 className="text-3xl font-bold mt-10 mb-4">{children}</h2>,
-    h3: ({ children }) => <h3 className="text-2xl font-semibold mt-8 mb-4">{children}</h3>,
-    h4: ({ children }) => <h4 className="text-xl font-semibold mt-6 mb-4">{children}</h4>,
-    normal: ({ children }) => <p className="text-lg leading-relaxed mb-6 text-muted-foreground">{children}</p>,
+    h1: ({ children }) => <h1>{children}</h1>,
+    h2: ({ children }) => <h2>{children}</h2>,
+    h3: ({ children }) => <h3>{children}</h3>,
+    h4: ({ children }) => <h4>{children}</h4>,
+    normal: ({ children }) => <p>{children}</p>,
     blockquote: ({ children }) => (
-      <blockquote className="border-l-4 border-accent pl-6 py-2 my-8 italic text-xl font-medium bg-muted/20 rounded-r-lg">
+      <blockquote>
         {children}
       </blockquote>
     ),
   },
   list: {
-    bullet: ({ children }) => <ul className="space-y-3 mb-8 ml-2">{children}</ul>,
-    number: ({ children }) => <ol className="list-decimal pl-6 space-y-3 mb-8 marker:text-muted-foreground">{children}</ol>,
+    bullet: ({ children }) => <ul>{children}</ul>,
+    number: ({ children }) => <ol>{children}</ol>,
   },
   listItem: {
     bullet: ({ children }) => (
-      <li className="flex gap-3 text-lg text-muted-foreground">
-        <CheckCircle2 className="h-6 w-6 text-accent shrink-0 mt-0.5" />
+      <li className="flex gap-3">
+        <CheckCircle2 className="mt-1 h-5 w-5 shrink-0 text-accent" />
         <span>{children}</span>
       </li>
     ),
   },
   marks: {
-    strong: ({ children }) => <strong className="font-bold text-foreground">{children}</strong>,
+    strong: ({ children }) => <strong>{children}</strong>,
     code: ({ children }) => (
-      <code className="bg-muted px-1.5 py-0.5 rounded-md text-sm font-mono text-accent">
+      <code>
         {children}
       </code>
     ),
     link: ({ children, value }) => {
-      const rel = !value.href.startsWith('/') ? 'noreferrer noopener' : undefined
+      const rel = !value.href.startsWith("/") ? "noreferrer noopener" : undefined;
+
       return (
-        <a 
-          href={value.href} 
-          rel={rel} 
-          className="text-accent hover:text-accent/80 underline underline-offset-4 decoration-accent/30 hover:decoration-accent transition-colors"
-        >
+        <a href={value.href} rel={rel}>
           {children}
         </a>
-      )
+      );
     },
   },
-}
+};

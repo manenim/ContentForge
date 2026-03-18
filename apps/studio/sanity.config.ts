@@ -1,24 +1,26 @@
-import {defineConfig} from 'sanity'
-import {structureTool} from 'sanity/structure'
-import {visionTool} from '@sanity/vision'
-import {presentationTool} from '@sanity/presentation'
-import {schemaTypes} from './schemaTypes'
+import { visionTool } from "@sanity/vision";
+import { defineConfig } from "sanity";
+import { presentationTool } from "sanity/presentation";
+import { structureTool } from "sanity/structure";
+import { studioEnv } from "./env";
+import { schemaTypes } from "./schemaTypes";
 
 export default defineConfig({
-  name: 'default',
-  title: 'ContentForge CMS',
+  name: "default",
+  title: studioEnv.projectTitle,
 
-  projectId: '79wmi0ap',
-  dataset: 'development',
+  projectId: studioEnv.projectId,
+  dataset: studioEnv.dataset,
 
   plugins: [
-    structureTool(), 
+    structureTool(),
     visionTool(),
     presentationTool({
       previewUrl: {
-        origin: 'http://localhost:3000',
+        origin: studioEnv.previewOrigin,
         previewMode: {
-          enable: '/api/draft',
+          enable: "/api/draft",
+          disable: "/api/disable-draft",
         },
       },
     }),
@@ -27,4 +29,4 @@ export default defineConfig({
   schema: {
     types: schemaTypes,
   },
-})
+});

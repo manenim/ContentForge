@@ -1,8 +1,12 @@
-import imageUrlBuilder from '@sanity/image-url'
-import {projectId, dataset} from './sanity.client'
+import imageUrlBuilder from "@sanity/image-url";
+import type { SanityImageSource } from "@sanity/image-url/lib/types/types";
+import { publicEnv } from "@/lib/env.public";
 
-const builder = imageUrlBuilder({projectId, dataset})
+const builder = imageUrlBuilder({
+  projectId: publicEnv.sanityProjectId,
+  dataset: publicEnv.sanityDataset,
+});
 
-export function urlFor(source: any) {
-  return builder.image(source)
+export function urlFor(source: SanityImageSource) {
+  return builder.image(source);
 }

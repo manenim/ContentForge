@@ -1,44 +1,54 @@
-import Image from "next/image"
-import { Container } from "@/components/ui/Container"
-import type { TestimonialSection as TestimonialSectionType } from "@/types"
-import { Quote } from "lucide-react"
+import Image from "next/image";
+import { Container } from "@/components/ui/Container";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import type { TestimonialSection as TestimonialSectionType } from "@/types";
+import { Quote } from "lucide-react";
 
 export function TestimonialsSection({ heading, testimonials }: TestimonialSectionType) {
   return (
-    <section className="py-24 bg-muted/20">
+    <section className="py-20 md:py-24">
       <Container>
-        <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-16 text-center">{heading}</h2>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <SectionHeading
+          eyebrow="Testimonials"
+          title={heading}
+          className="mb-14"
+        />
+
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
           {testimonials.map((item, idx) => (
-            <div key={idx} className="bg-card border border-border rounded-2xl p-8 flex flex-col h-full shadow-sm">
-              <Quote className="h-8 w-8 text-accent/50 mb-6" />
-              <p className="text-lg mb-8 flex-grow leading-relaxed">"{item.quote}"</p>
-              <div className="flex items-center gap-4 mt-auto">
+            <article
+              key={item._key ?? `${item.name}-${idx}`}
+              className="flex h-full flex-col rounded-[1.75rem] border border-border/70 bg-card/80 p-8 shadow-[0_24px_70px_-55px_rgba(19,34,56,0.35)]"
+            >
+              <Quote className="mb-6 h-8 w-8 text-accent/60" />
+              <p className="flex-grow font-display text-2xl font-medium leading-9 tracking-tight text-foreground">
+                &ldquo;{item.quote}&rdquo;
+              </p>
+              <div className="mt-8 flex items-center gap-4">
                 {item.avatar ? (
-                  <Image 
-                    src={item.avatar} 
-                    alt={item.name} 
-                    width={48} 
-                    height={48} 
-                    className="rounded-full bg-muted object-cover h-12 w-12"
+                  <Image
+                    src={item.avatar}
+                    alt={item.name}
+                    width={48}
+                    height={48}
+                    className="h-12 w-12 rounded-full border border-border/70 bg-muted object-cover"
                   />
                 ) : (
-                  <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center text-muted-foreground font-bold">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-bold text-primary">
                     {item.name.charAt(0)}
                   </div>
                 )}
                 <div>
-                  <p className="font-semibold">{item.name}</p>
+                  <p className="font-semibold text-foreground">{item.name}</p>
                   <p className="text-sm text-muted-foreground">
                     {item.role} {item.company && `at ${item.company}`}
                   </p>
                 </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </Container>
     </section>
-  )
+  );
 }

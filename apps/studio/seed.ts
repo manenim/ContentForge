@@ -1,143 +1,235 @@
-import { createClient } from '@sanity/client'
+import { createClient } from "@sanity/client";
+import { studioEnv } from "./env";
 
-// Use the token from the task definition
+if (!studioEnv.seedToken) {
+  throw new Error(
+    "Seeding requires SANITY_STUDIO_SEED_TOKEN or SANITY_API_TOKEN in your environment.",
+  );
+}
+
 const client = createClient({
-  projectId: '79wmi0ap',
-  dataset: 'development',
-  apiVersion: '2025-01-01',
+  projectId: studioEnv.projectId,
+  dataset: studioEnv.dataset,
+  apiVersion: studioEnv.apiVersion,
   useCdn: false,
-  token: 'skDYmh7BgftRzsXi8YweLu53wTelCvvmVm8eKsBjokA5htFFl8QgDG6tywNA2xRQlpmiKTjorCwvSpjJGOyX1WOvD0idIGQ84dFcuFFwolTHokmpwqA9x9Em4psNwoi6CmCQetTLbsTYTonXRswnCAsMH8vdrGGwSwZdnRfzYkRf73LKtOgT'
-})
+  token: studioEnv.seedToken,
+});
 
 async function seedData() {
-  console.log('🌱 Starting seed process...')
+  console.log("Starting seed process...");
 
-  // 1. Create Author
-  console.log('Creating author...')
   const authorRes = await client.createOrReplace({
-    _id: 'author-alice',
-    _type: 'author',
-    name: 'Alice Williams',
-    slug: { current: 'alice-williams', _type: 'slug' },
+    _id: "author-alice",
+    _type: "author",
+    name: "Alice Williams",
+    slug: { current: "alice-williams", _type: "slug" },
     bio: [
       {
-        _type: 'block',
-        style: 'normal',
-        children: [{ _type: 'span', marks: [], text: 'Senior Editor at ContentForge CMS.' }]
-      }
-    ]
-  })
+        _type: "block",
+        style: "normal",
+        children: [
+          {
+            _type: "span",
+            marks: [],
+            text: "Senior editor at ContentForge, focused on content operations and launch systems.",
+          },
+        ],
+      },
+    ],
+  });
 
-  // 2. Create Category
-  console.log('Creating category...')
   const categoryRes = await client.createOrReplace({
-    _id: 'category-tech',
-    _type: 'category',
-    title: 'Technology',
-    slug: { current: 'technology', _type: 'slug' },
-    description: 'News and updates about the tech industry.'
-  })
+    _id: "category-tech",
+    _type: "category",
+    title: "Technology",
+    slug: { current: "technology", _type: "slug" },
+    description: "News and updates about modern content systems and the teams running them.",
+  });
 
-  // 3. Create a Blog Post
-  console.log('Creating blog post...')
   await client.createOrReplace({
-    _id: 'post-1',
-    _type: 'post',
-    title: 'The Future of Content Management',
-    slug: { current: 'future-of-cms', _type: 'slug' },
-    author: { _type: 'reference', _ref: authorRes._id },
-    categories: [{ _type: 'reference', _ref: categoryRes._id, _key: '1' }],
-    excerpt: 'Explore how Headless CMS and Next.js are changing the web.',
+    _id: "post-1",
+    _type: "post",
+    title: "How senior teams structure content systems that keep shipping",
+    slug: { current: "future-of-cms", _type: "slug" },
+    author: { _type: "reference", _ref: authorRes._id },
+    categories: [{ _type: "reference", _ref: categoryRes._id, _key: "1" }],
+    excerpt:
+      "A quick look at the architecture, editorial workflow, and deployment habits that make a modern CMS setup durable.",
     publishedAt: new Date().toISOString(),
     body: [
       {
-        _type: 'block',
-        style: 'normal',
-        children: [{ _type: 'span', marks: [], text: 'This is the future of content...' }]
-      }
+        _type: "block",
+        style: "normal",
+        children: [
+          {
+            _type: "span",
+            marks: [],
+            text: "The strongest content stacks feel boring in the best possible way: clear environment boundaries, dependable preview flows, and a frontend that does not crumble when editors start using it for real.",
+          },
+        ],
+      },
     ],
-    seo: { metaTitle: 'The Future of CMS', metaDescription: 'Explore the future.' }
-  })
+    seo: {
+      metaTitle: "How senior teams structure content systems",
+      metaDescription:
+        "Architecture notes on building a durable Sanity and Next.js publishing stack.",
+    },
+  });
 
-  // 4. Create HomePage with all sections
-  console.log('Creating Homepage...')
   await client.createOrReplace({
-    _id: 'page-home',
-    _type: 'page',
-    title: 'Home',
-    slug: { current: 'home', _type: 'slug' },
-    seo: { metaTitle: 'ContentForge CMS - Modern Marketing', metaDescription: 'The best CMS-driven platform.' },
+    _id: "page-home",
+    _type: "page",
+    title: "Home",
+    slug: { current: "home", _type: "slug" },
+    seo: {
+      metaTitle: "ContentForge | Content systems built for launch speed",
+      metaDescription:
+        "A polished Sanity and Next.js starter for teams that need clean preview flows, editorial confidence, and Vercel-ready deployment.",
+    },
     sections: [
       {
-        _key: 'hero1',
-        _type: 'hero',
-        heading: 'Ship Marketing Pages Faster',
-        subtitle: 'The premium CMS-driven boilerplate for startups. Powered by Sanity and Next.js App Router.',
-        cta: { heading: 'Get Started', buttonLabel: 'Start for free', buttonUrl: '/signup' },
-        secondaryCta: { heading: 'Docs', buttonLabel: 'Documentation', buttonUrl: '/docs' }
+        _key: "hero1",
+        _type: "hero",
+        heading: "Ship polished marketing pages without fighting your CMS.",
+        subtitle:
+          "ContentForge gives startups and internal teams a cleaner Sanity workflow, a more intentional frontend system, and a Next.js codebase that is easier to deploy and maintain.",
+        cta: {
+          heading: "Open the blog",
+          buttonLabel: "Explore the journal",
+          buttonUrl: "/blog",
+        },
+        secondaryCta: {
+          heading: "Open pricing",
+          buttonLabel: "View pricing",
+          buttonUrl: "/#pricing",
+        },
       },
       {
-        _key: 'feat1',
-        _type: 'features',
-        heading: 'Everything you need',
-        subtitle: 'All the tools required to build a modern SaaS website.',
+        _key: "feat1",
+        _type: "features",
+        heading: "Everything a production-ready content frontend needs",
+        subtitle:
+          "Use the starter as a launchpad for editorial sites, product marketing pages, or internal content systems.",
         featureList: [
-          { _key: 'f1', title: 'Lightning Fast', description: 'Next.js App router with edge caching and ISR.', icon: 'Zap' },
-          { _key: 'f2', title: 'Visual Editing', description: 'Live preview your content edits instantly with Sanity Presentation.', icon: 'Eye' },
-          { _key: 'f3', title: 'SEO Optimized', description: 'Dynamic metadata and OpenGraph tags out of the box.', icon: 'Search' },
-        ]
-      },
-      {
-        _key: 'price1',
-        _type: 'pricing',
-        heading: 'Simple, transparent pricing',
-        subtitle: 'No hidden fees. Cancel anytime.',
-        plans: [
-          { 
-            _key: 'p1', name: 'Starter', price: '$29', interval: '/mo', description: 'Perfect for small projects.', 
-            features: ['1 Project', '100k Pageviews', 'Community Support'],
-            highlighted: false, cta: { heading: 'Get Starter', buttonLabel: 'Get Started', buttonUrl: '#' }
+          {
+            _key: "f1",
+            title: "Preview-ready architecture",
+            description:
+              "Draft mode is wired through the content layer so editors can validate changes before publishing.",
+            icon: "Eye",
           },
-          { 
-            _key: 'p2', name: 'Pro', price: '$79', interval: '/mo', description: 'For growing teams.', 
-            features: ['Unlimited Projects', '1M Pageviews', 'Priority Support'],
-            highlighted: true, cta: { heading: 'Get Pro', buttonLabel: 'Get Started', buttonUrl: '#' }
-          }
-        ]
+          {
+            _key: "f2",
+            title: "Typed query boundaries",
+            description:
+              "The frontend keeps Sanity access behind shared query and fetch helpers, which makes behavior easier to reason about.",
+            icon: "Sparkles",
+          },
+          {
+            _key: "f3",
+            title: "Vercel-friendly deployment",
+            description:
+              "The monorepo structure, env examples, and build scripts are ready for a straightforward Vercel setup.",
+            icon: "Rocket",
+          },
+        ],
       },
       {
-        _key: 'test1',
-        _type: 'testimonial',
-        heading: 'Loved by developers',
+        _key: "price1",
+        _type: "pricing",
+        heading: "Simple pricing blocks for your marketing site",
+        subtitle: "Keep these plans, replace them, or use the section as a content-managed comparison table.",
+        plans: [
+          {
+            _key: "p1",
+            name: "Starter",
+            price: "$29",
+            interval: "/mo",
+            description: "A clean foundation for a single brand or product site.",
+            features: ["Single workspace", "Preview access", "Core analytics hooks"],
+            highlighted: false,
+            cta: {
+              heading: "Read more",
+              buttonLabel: "Read the blog",
+              buttonUrl: "/blog",
+            },
+          },
+          {
+            _key: "p2",
+            name: "Pro",
+            price: "$79",
+            interval: "/mo",
+            description: "A better fit for teams with multiple content owners and faster release cycles.",
+            features: ["Multiple contributors", "Advanced preview workflows", "Reusable page sections"],
+            highlighted: true,
+            cta: {
+              heading: "Explore content",
+              buttonLabel: "Explore content",
+              buttonUrl: "/blog",
+            },
+          },
+        ],
+      },
+      {
+        _key: "test1",
+        _type: "testimonial",
+        heading: "Built for teams that need speed without losing control",
         testimonials: [
-          { _key: 't1', quote: 'ContentForge changed how we ship completely.', name: 'Sarah Connor', role: 'CTO', company: 'Cyberdyne' },
-          { _key: 't2', quote: 'The Sanity integration is top notch.', name: 'John Smith', role: 'Lead Dev', company: 'Acme Corp' }
-        ]
+          {
+            _key: "t1",
+            quote:
+              "This setup removed the usual launch friction. Content changes, preview checks, and deploys finally feel connected.",
+            name: "Sarah Connor",
+            role: "CTO",
+            company: "Cyberdyne",
+          },
+          {
+            _key: "t2",
+            quote:
+              "It feels like someone already cleaned up the sharp edges you normally discover halfway through implementation.",
+            name: "John Smith",
+            role: "Lead Developer",
+            company: "Acme Corp",
+          },
+        ],
       },
       {
-        _key: 'faq1',
-        _type: 'faq',
-        heading: 'Frequently Asked Questions',
+        _key: "faq1",
+        _type: "faq",
+        heading: "Frequently asked questions",
+        subtitle:
+          "Use this section for operational questions, implementation notes, or objections you hear during onboarding.",
         items: [
-          { _key: 'q1', question: 'How do I deploy this?', answer: 'You can deploy the web app to Vercel and the Studio to Sanity.' },
-          { _key: 'q2', question: 'Can I add custom components?', answer: 'Absolutely! Just add a new object schema in Sanity and a matching React component.' }
-        ]
+          {
+            _key: "q1",
+            question: "How do I deploy the frontend?",
+            answer:
+              "Deploy the Next.js app to Vercel, add the documented environment variables, and point the Vercel project at apps/web or use the root build script.",
+          },
+          {
+            _key: "q2",
+            question: "Can I add new content sections?",
+            answer:
+              "Yes. Create the schema object in Sanity, extend the shared TypeScript types, and add a matching renderer in the frontend.",
+          },
+        ],
       },
       {
-        _key: 'cta1',
-        _type: 'cta',
-        heading: 'Ready to modernize your stack?',
-        subtitle: 'Join thousands of developers building better websites.',
-        buttonLabel: 'Get started for free',
-        buttonUrl: '/signup'
-      }
-    ]
-  })
+        _key: "cta1",
+        _type: "cta",
+        heading: "Ready to turn this into a real product site?",
+        subtitle:
+          "Plug in your brand system, update the content model, and you have a cleaner starting point than most internal boilerplates.",
+        buttonLabel: "Start with the blog",
+        buttonUrl: "/blog",
+      },
+    ],
+  });
 
-  // We need to fix the logoCloud block due to Sanity image required validation.
-  // Actually, wait, let's remove the logoCloud section entirely to avoid the required image field error in Sanity if we don't upload an asset.
-  
-  console.log('✅ Seeding completed!')
+  console.log("Seeding completed.");
 }
 
-seedData().catch(console.error)
+seedData().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

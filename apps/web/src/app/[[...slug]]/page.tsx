@@ -1,61 +1,57 @@
-import { getClient } from "@/lib/sanity.client"
-import { pageBySlugQuery, allPagesQuery } from "@/lib/sanity.queries"
-import { SectionRenderer } from "@/components/sections/SectionRenderer"
-import { notFound } from "next/navigation"
-import type { Page } from "@/types"
-
-// Optional: Enable Next.js Draft Mode later
-// import { draftMode } from "next/headers"
+import { draftMode } from "next/headers";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SectionRenderer } from "@/components/sections/SectionRenderer";
+import { getAllPageSlugs, getPageBySlug } from "@/lib/content";
+import { buildMetadata } from "@/lib/metadata";
 
 interface PageProps {
-  params: Promise<{ slug?: string[] }>
+  params: Promise<{ slug?: string[] }>;
 }
 
 export async function generateStaticParams() {
-  const client = getClient()
-  const slugs: string[] = await client.fetch(allPagesQuery)
-  
+  const slugs = await getAllPageSlugs();
+
   return slugs.map((slug) => ({
-    slug: slug === 'home' ? [] : slug.split('/'),
-  }))
+    slug: slug === "home" ? [] : slug.split("/"),
+  }));
 }
 
-export async function generateMetadata({ params }: PageProps) {
-  const resolvedParams = await params
-  const slug = resolvedParams.slug?.join('/') || 'home'
-  const client = getClient()
-  const page: Page = await client.fetch(pageBySlugQuery, { slug })
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const resolvedParams = await params;
+  const slug = resolvedParams.slug?.join("/") || "home";
+  const page = await getPageBySlug(slug);
 
   if (!page) {
-    return {}
+    return buildMetadata({
+      title: "Page not found",
+      pathname: slug === "home" ? "/" : `/${slug}`,
+    });
   }
 
-  return {
+  return buildMetadata({
     title: page.seo?.metaTitle || page.title,
     description: page.seo?.metaDescription,
-    openGraph: page.seo?.ogImage ? {
-      images: [{ url: page.seo.ogImage }],
-    } : undefined,
-  }
+    image: page.seo?.ogImage,
+    pathname: slug === "home" ? "/" : `/${slug}`,
+  });
 }
 
 export default async function DynamicPage({ params }: PageProps) {
-  const resolvedParams = await params
-  const slug = resolvedParams.slug?.join('/') || 'home'
-  
-  // TODO: Add draft mode support
-  // const { isEnabled } = draftMode()
-  const client = getClient()
-  
-  const page: Page = await client.fetch(pageBySlugQuery, { slug })
+  const resolvedParams = await params;
+  const slug = resolvedParams.slug?.join("/") || "home";
+  const { isEnabled } = await draftMode();
+  const page = await getPageBySlug(slug, isEnabled);
 
   if (!page) {
-    notFound()
+    notFound();
   }
 
   return (
-    <div>
+    <div className="pb-12">
       <SectionRenderer sections={page.sections || []} />
     </div>
-  )
+  );
 }

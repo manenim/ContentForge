@@ -1,19 +1,32 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Fraunces, Manrope } from "next/font/google";
 import { draftMode } from "next/headers";
-import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { PreviewBar } from "@/components/preview/PreviewBar";
+import { buildMetadata, metadataBase } from "@/lib/metadata";
+import { siteConfig } from "@/lib/site";
+import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
 });
 
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+});
+
+const sharedMetadata = buildMetadata();
+
 export const metadata: Metadata = {
-  title: "ContentForge CMS - Modern Marketing Platform",
-  description: "A production-ready Sanity CMS-powered marketing website.",
+  metadataBase,
+  ...sharedMetadata,
+  title: {
+    default: siteConfig.defaultTitle,
+    template: `%s | ${siteConfig.name}`,
+  },
 };
 
 export default async function RootLayout({
@@ -24,11 +37,11 @@ export default async function RootLayout({
   const { isEnabled } = await draftMode();
 
   return (
-    <html lang="en" className="dark">
-      <body className={`${inter.variable} font-sans`}>
-        <div className="flex flex-col min-h-screen">
+    <html lang="en">
+      <body className={`${manrope.variable} ${fraunces.variable} min-h-screen font-sans text-foreground`}>
+        <div className="relative flex min-h-screen flex-col overflow-x-hidden">
           <Header />
-          <main className="flex-grow">{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
         </div>
         {isEnabled && <PreviewBar />}
