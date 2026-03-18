@@ -1,0 +1,10 @@
+node_modules
+.next
+.sanity
+dist
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+.turbo
